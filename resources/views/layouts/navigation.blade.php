@@ -30,6 +30,12 @@
                         {{ __('Pemeriksaan') }}
                     </x-nav-link>
                     @endrole
+
+                    @hasanyrole('kader|petugas_kesehatan')
+                    <x-nav-link :href="route('riwayat.index')" :active="request()->routeIs('riwayat.*')">
+                        {{ __('Riwayat') }}
+                    </x-nav-link>
+                    @endhasanyrole
                 </div>
             </div>
 
@@ -100,6 +106,12 @@
                 {{ __('Pemeriksaan') }}
             </x-responsive-nav-link>
             @endrole
+
+            @hasanyrole('kader|petugas_kesehatan')
+            <x-responsive-nav-link :href="route('riwayat.index')" :active="request()->routeIs('riwayat.*')">
+                {{ __('Riwayat') }}
+            </x-responsive-nav-link>
+            @endhasanyrole
         </div>
 
         <!-- Responsive Settings Options -->

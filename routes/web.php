@@ -5,6 +5,7 @@ use App\Http\Controllers\KunjunganController;
 use App\Http\Controllers\PemeriksaanController;
 use App\Http\Controllers\PengunjungController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RiwayatController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -39,6 +40,12 @@ Route::middleware(['auth', 'role:petugas_kesehatan'])->group(function () {
     Route::get('/pemeriksaan', [PemeriksaanController::class, 'index'])->name('pemeriksaan.index');
     Route::get('/pemeriksaan/{kunjungan}/edit', [PemeriksaanController::class, 'edit'])->name('pemeriksaan.edit');
     Route::put('/pemeriksaan/{kunjungan}', [PemeriksaanController::class, 'update'])->name('pemeriksaan.update');
+});
+
+// Kader dan petugas kesehatan: riwayat (hanya lihat)
+Route::middleware(['auth', 'role:kader|petugas_kesehatan'])->group(function () {
+    Route::get('/riwayat', [RiwayatController::class, 'index'])->name('riwayat.index');
+    Route::get('/riwayat/kunjungan/{kunjungan}', [RiwayatController::class, 'show'])->name('riwayat.show');
 });
 
 require __DIR__ . '/auth.php';
