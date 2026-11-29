@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\KunjunganController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PemeriksaanController;
 use App\Http\Controllers\PengunjungController;
 use App\Http\Controllers\ProfileController;
@@ -22,7 +23,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-// Kader: jadwal, pengunjung, pemeriksaan dasar (tahap 1)
+// Kader: jadwal, pengunjung, pemeriksaan dasar (tahap 1), laporan bulanan
 Route::middleware(['auth', 'role:kader'])->group(function () {
     Route::get('/jadwal', [JadwalController::class, 'index'])->name('jadwal.index');
     Route::post('/jadwal', [JadwalController::class, 'store'])->name('jadwal.store');
@@ -33,6 +34,12 @@ Route::middleware(['auth', 'role:kader'])->group(function () {
 
     Route::get('/kunjungan/create/{pengunjung}', [KunjunganController::class, 'create'])->name('kunjungan.create');
     Route::post('/kunjungan', [KunjunganController::class, 'store'])->name('kunjungan.store');
+
+    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+    Route::post('/laporan', [LaporanController::class, 'store'])->name('laporan.store');
+    Route::get('/laporan/{laporan}', [LaporanController::class, 'show'])->name('laporan.show');
+    Route::post('/laporan/{laporan}/kirim', [LaporanController::class, 'kirim'])->name('laporan.kirim');
+    Route::get('/laporan/{laporan}/csv', [LaporanController::class, 'csv'])->name('laporan.csv');
 });
 
 // Petugas kesehatan: pemeriksaan lanjutan (tahap 2)
