@@ -6,18 +6,11 @@ use App\Models\Kunjungan;
 use App\Models\Laporan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LaporanController extends Controller
 {
-    private const KELOMPOK = [
-        'balita' => 'Balita',
-        'ibu_hamil' => 'Ibu hamil',
-        'lansia' => 'Lansia',
-    ];
-
     public function index()
     {
         $laporan = Laporan::orderByDesc('periode_tahun')
@@ -87,7 +80,7 @@ class LaporanController extends Controller
     {
         return view('laporan.show', [
             'laporan' => $laporan,
-            'rekap' => $this->rekap($laporan),
+            'rekap' => $laporan->rekap(),
             'menunggu' => $this->jumlahMenunggu($laporan),
         ]);
     }
@@ -112,9 +105,15 @@ class LaporanController extends Controller
             ->with('success', 'Laporan ' . $laporan->periode . ' sudah dikirim ke Puskesmas.');
     }
 
-    public function csv(Laporan $laporan): StreamedResponse
+    // Dipakai kader dan Puskesmas. Puskesmas hanya boleh mengunduh laporan yang sudah dikirim.
+    public function csv(Request $request, Laporan $laporan): StreamedResponse
     {
-        $rekap = $this->rekap($laporan);
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+
+        abort_if($laporan->status_kirim === 'draft' && ! $user->hasRole('kader'), 403);
+
+        $rekap = $laporan->rekap();
         $nama = sprintf('laporan-posyandu-%04d-%02d.csv', $laporan->periode_tahun, $laporan->periode_bulan);
 
         return response()->streamDownload(function () use ($laporan, $rekap) {
@@ -138,30 +137,6 @@ class LaporanController extends Controller
 
             fclose($out);
         }, $nama, ['Content-Type' => 'text/csv; charset=UTF-8']);
-    }
-
-    // Rekap per kelompok sasaran dari kunjungan yang terhubung ke laporan ini
-    private function rekap(Laporan $laporan): Collection
-    {
-        $baris = Kunjungan::query()
-            ->select(
-                'pengunjung.kategori',
-                DB::raw('count(*) as jumlah'),
-                DB::raw('sum(kunjungan.status_rujukan) as rujukan'),
-                DB::raw('sum(kunjungan.status_pmt) as pmt')
-            )
-            ->join('pengunjung', 'pengunjung.nik', '=', 'kunjungan.nik')
-            ->where('kunjungan.no_laporan', $laporan->no_laporan)
-            ->groupBy('pengunjung.kategori')
-            ->get()
-            ->keyBy('kategori');
-
-        return collect(self::KELOMPOK)->map(fn($label, $kunci) => [
-            'label' => $label,
-            'jumlah' => (int) ($baris[$kunci]->jumlah ?? 0),
-            'rujukan' => (int) ($baris[$kunci]->rujukan ?? 0),
-            'pmt' => (int) ($baris[$kunci]->pmt ?? 0),
-        ])->values();
     }
 
     // Kunjungan di bulan itu yang belum diperiksa petugas (tidak ikut dihitung)

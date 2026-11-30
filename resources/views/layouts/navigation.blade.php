@@ -39,6 +39,15 @@
                         {{ __('Riwayat') }}
                     </x-nav-link>
                     @endhasanyrole
+
+                    @role('puskesmas')
+                    <x-nav-link :href="route('puskesmas.laporan.index')" :active="request()->routeIs('puskesmas.laporan.*')">
+                        {{ __('Laporan Masuk') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('puskesmas.jadwal.index')" :active="request()->routeIs('puskesmas.jadwal.*')">
+                        {{ __('Jadwal Posyandu') }}
+                    </x-nav-link>
+                    @endrole
                 </div>
             </div>
 
@@ -118,6 +127,15 @@
                 {{ __('Riwayat') }}
             </x-responsive-nav-link>
             @endhasanyrole
+
+            @role('puskesmas')
+            <x-responsive-nav-link :href="route('puskesmas.laporan.index')" :active="request()->routeIs('puskesmas.laporan.*')">
+                {{ __('Laporan Masuk') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('puskesmas.jadwal.index')" :active="request()->routeIs('puskesmas.jadwal.*')">
+                {{ __('Jadwal Posyandu') }}
+            </x-responsive-nav-link>
+            @endrole
         </div>
 
         <!-- Responsive Settings Options -->

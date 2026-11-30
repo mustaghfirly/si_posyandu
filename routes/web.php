@@ -6,6 +6,7 @@ use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PemeriksaanController;
 use App\Http\Controllers\PengunjungController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PuskesmasController;
 use App\Http\Controllers\RiwayatController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,6 +40,10 @@ Route::middleware(['auth', 'role:kader'])->group(function () {
     Route::post('/laporan', [LaporanController::class, 'store'])->name('laporan.store');
     Route::get('/laporan/{laporan}', [LaporanController::class, 'show'])->name('laporan.show');
     Route::post('/laporan/{laporan}/kirim', [LaporanController::class, 'kirim'])->name('laporan.kirim');
+});
+
+// Unduh CSV laporan: kader, dan Puskesmas (hanya laporan yang sudah dikirim)
+Route::middleware(['auth', 'role:kader|puskesmas'])->group(function () {
     Route::get('/laporan/{laporan}/csv', [LaporanController::class, 'csv'])->name('laporan.csv');
 });
 
@@ -53,6 +58,16 @@ Route::middleware(['auth', 'role:petugas_kesehatan'])->group(function () {
 Route::middleware(['auth', 'role:kader|petugas_kesehatan'])->group(function () {
     Route::get('/riwayat', [RiwayatController::class, 'index'])->name('riwayat.index');
     Route::get('/riwayat/kunjungan/{kunjungan}', [RiwayatController::class, 'show'])->name('riwayat.show');
+});
+
+// Puskesmas: laporan masuk dan jadwal posyandu berikutnya
+Route::middleware(['auth', 'role:puskesmas'])->prefix('puskesmas')->name('puskesmas.')->group(function () {
+    Route::get('/laporan', [PuskesmasController::class, 'laporanIndex'])->name('laporan.index');
+    Route::get('/laporan/{laporan}', [PuskesmasController::class, 'laporanShow'])->name('laporan.show');
+    Route::post('/laporan/{laporan}/terima', [PuskesmasController::class, 'terima'])->name('laporan.terima');
+
+    Route::get('/jadwal', [PuskesmasController::class, 'jadwalIndex'])->name('jadwal.index');
+    Route::post('/jadwal', [PuskesmasController::class, 'jadwalStore'])->name('jadwal.store');
 });
 
 require __DIR__ . '/auth.php';
