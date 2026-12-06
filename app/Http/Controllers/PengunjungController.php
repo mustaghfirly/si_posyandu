@@ -54,4 +54,40 @@ class PengunjungController extends Controller
             ->route('pengunjung.index', ['q' => $data['nik']])
             ->with('success', 'Pengunjung berhasil didaftarkan.');
     }
+
+    public function edit(Pengunjung $pengunjung)
+    {
+        return view('pengunjung.edit', [
+            'pengunjung' => $pengunjung,
+            'punyaKunjungan' => $pengunjung->kunjungan()->exists(),
+        ]);
+    }
+
+    public function update(Request $request, Pengunjung $pengunjung)
+    {
+        $punyaKunjungan = $pengunjung->kunjungan()->exists();
+
+        $data = $request->validate([
+            'nama' => ['required', 'string', 'max:255'],
+            'tanggal_lahir' => ['required', 'date', 'before_or_equal:today'],
+            'kategori' => [$punyaKunjungan ? 'nullable' : 'required', 'in:balita,ibu_hamil,lansia'],
+            'no_whatsapp' => ['nullable', 'regex:/^[0-9+]{9,20}$/'],
+            'nama_wali' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        // Kelompok dikunci setelah pengunjung punya kunjungan
+        $data['kategori'] = $punyaKunjungan ? $pengunjung->kategori : $data['kategori'];
+
+        if ($data['kategori'] === 'balita' && blank($data['nama_wali'] ?? null)) {
+            return back()
+                ->withErrors(['nama_wali' => 'Nama orang tua / wali wajib diisi untuk balita.'])
+                ->withInput();
+        }
+
+        $pengunjung->update($data);
+
+        return redirect()
+            ->route('pengunjung.index', ['q' => $pengunjung->nik])
+            ->with('success', 'Data ' . $pengunjung->nama . ' berhasil diubah.');
+    }
 }

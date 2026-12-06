@@ -35,6 +35,8 @@ Route::middleware(['auth', 'role:kader'])->group(function () {
     Route::get('/pengunjung', [PengunjungController::class, 'index'])->name('pengunjung.index');
     Route::get('/pengunjung/create', [PengunjungController::class, 'create'])->name('pengunjung.create');
     Route::post('/pengunjung', [PengunjungController::class, 'store'])->name('pengunjung.store');
+    Route::get('/pengunjung/{pengunjung}/edit', [PengunjungController::class, 'edit'])->name('pengunjung.edit');
+    Route::put('/pengunjung/{pengunjung}', [PengunjungController::class, 'update'])->name('pengunjung.update');
 
     Route::get('/kunjungan/create/{pengunjung}', [KunjunganController::class, 'create'])->name('kunjungan.create');
     Route::post('/kunjungan', [KunjunganController::class, 'store'])->name('kunjungan.store');

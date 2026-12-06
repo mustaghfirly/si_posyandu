@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Pengunjung extends Model
 {
@@ -16,4 +17,9 @@ class Pengunjung extends Model
     protected $casts = [
         'tanggal_lahir' => 'date',
     ];
+
+    public function kunjungan(): HasMany
+    {
+        return $this->hasMany(Kunjungan::class, 'nik', 'nik');
+    }
 }

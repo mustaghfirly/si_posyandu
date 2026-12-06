@@ -86,7 +86,9 @@
                             <td>{{ ucfirst(str_replace('_', ' ', $p->kategori)) }}</td>
                             <td>{{ $p->tanggal_lahir->age }} tahun</td>
                             <td>{{ $p->nama_wali ?? '-' }}</td>
-                            <td class="text-right">
+                            <td class="text-right whitespace-nowrap">
+                                <a href="{{ route('pengunjung.edit', $p) }}" class="text-gray-600 underline mr-3">Ubah</a>
+                                <a href="{{ route('riwayat.index', ['q' => $p->nik]) }}" class="text-gray-600 underline mr-3">Riwayat</a>
                                 <a href="{{ route('kunjungan.create', $p) }}" class="text-indigo-600 underline">Mulai pemeriksaan</a>
                             </td>
                         </tr>
