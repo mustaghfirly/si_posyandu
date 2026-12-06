@@ -12,6 +12,12 @@
             </div>
             @endif
 
+            @if ($errors->has('hapus'))
+            <div class="lg:col-span-3 rounded-md bg-red-50 border border-red-200 p-4 text-sm text-red-800">
+                {{ $errors->first('hapus') }}
+            </div>
+            @endif
+
             {{-- Daftar jadwal --}}
             <div class="lg:col-span-2 bg-white shadow-sm sm:rounded-lg p-6">
                 <h3 class="font-semibold text-gray-900 mb-4">Jadwal posyandu</h3>
@@ -22,6 +28,7 @@
                             <th>Tanggal</th>
                             <th>Sasaran</th>
                             <th>Status</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -33,10 +40,24 @@
                                 {{ collect($j->sasaran_posyandu)->map(fn ($s) => ucfirst(str_replace('_', ' ', $s)))->implode(', ') }}
                             </td>
                             <td>{{ $j->tgl_posyandu->gte(today()) ? 'Akan datang' : 'Selesai' }}</td>
+                            <td class="text-right whitespace-nowrap">
+                                <a href="{{ route('jadwal.edit', $j) }}" class="text-indigo-600 underline">Ubah</a>
+
+                                @if ($j->kunjungan_count === 0)
+                                <form method="POST" action="{{ route('jadwal.destroy', $j) }}" class="inline"
+                                    onsubmit="return confirm('Hapus jadwal {{ $j->kode }}? Tindakan ini tidak bisa dibatalkan.');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="ml-3 text-red-600 underline">Hapus</button>
+                                </form>
+                                @else
+                                <span class="ml-3 text-xs text-gray-400">{{ $j->kunjungan_count }} kunjungan</span>
+                                @endif
+                            </td>
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="4" class="py-6 text-center text-gray-500">Belum ada jadwal.</td>
+                            <td colspan="5" class="py-6 text-center text-gray-500">Belum ada jadwal.</td>
                         </tr>
                         @endforelse
                     </tbody>

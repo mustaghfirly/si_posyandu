@@ -28,6 +28,9 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'role:kader'])->group(function () {
     Route::get('/jadwal', [JadwalController::class, 'index'])->name('jadwal.index');
     Route::post('/jadwal', [JadwalController::class, 'store'])->name('jadwal.store');
+    Route::get('/jadwal/{jadwal}/edit', [JadwalController::class, 'edit'])->name('jadwal.edit');
+    Route::put('/jadwal/{jadwal}', [JadwalController::class, 'update'])->name('jadwal.update');
+    Route::delete('/jadwal/{jadwal}', [JadwalController::class, 'destroy'])->name('jadwal.destroy');
 
     Route::get('/pengunjung', [PengunjungController::class, 'index'])->name('pengunjung.index');
     Route::get('/pengunjung/create', [PengunjungController::class, 'create'])->name('pengunjung.create');
