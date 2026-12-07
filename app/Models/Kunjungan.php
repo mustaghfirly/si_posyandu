@@ -35,6 +35,19 @@ class Kunjungan extends Model
         'status_pmt' => 'boolean',
     ];
 
+    // Terkunci kalau sudah masuk laporan yang dikirim ke Puskesmas
+    public function terkunci(): bool
+    {
+        return $this->no_laporan !== null
+            && $this->laporan?->status_kirim !== 'draft';
+    }
+
+    // Sudah pernah diisi hasil lanjutannya oleh petugas
+    public function sudahDiperiksa(): bool
+    {
+        return $this->balita !== null || $this->bumil !== null || $this->lansia !== null;
+    }
+
     public function pengunjung(): BelongsTo
     {
         return $this->belongsTo(Pengunjung::class, 'nik', 'nik');

@@ -6,6 +6,7 @@ use App\Models\Kunjungan;
 use App\Models\PemeriksaanBalita;
 use App\Models\PemeriksaanBumil;
 use App\Models\PemeriksaanLansia;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +49,10 @@ class PemeriksaanController extends Controller
 
     public function edit(Kunjungan $kunjungan)
     {
+        if ($tolak = $this->tolakJikaTerkunci($kunjungan)) {
+            return $tolak;
+        }
+
         $kunjungan->load(['pengunjung', 'balita', 'bumil', 'lansia']);
 
         $riwayat = Kunjungan::with(['balita', 'bumil', 'lansia'])
@@ -71,6 +76,10 @@ class PemeriksaanController extends Controller
 
     public function update(Request $request, Kunjungan $kunjungan)
     {
+        if ($tolak = $this->tolakJikaTerkunci($kunjungan)) {
+            return $tolak;
+        }
+
         $pengunjung = $kunjungan->pengunjung;
 
         $rules = ['keterangan' => ['nullable', 'string', 'max:1000']];
@@ -120,6 +129,7 @@ class PemeriksaanController extends Controller
                 ->withInput();
         }
 
+        /** @var \App\Models\User $user */
         $user = $request->user();
         $petugas = $user->petugas;
         abort_if($petugas === null, 403, 'Akun ini belum terdaftar sebagai petugas.');
@@ -150,6 +160,9 @@ class PemeriksaanController extends Controller
                         + ['imt' => $this->hitungImt($kunjungan)]
                 ),
             };
+
+            // Koreksi atas kunjungan yang sudah masuk laporan draft: perbarui totalnya
+            $kunjungan->laporan?->hitungUlang();
         });
 
         $redirect = redirect()
@@ -161,6 +174,17 @@ class PemeriksaanController extends Controller
         }
 
         return $redirect;
+    }
+
+    private function tolakJikaTerkunci(Kunjungan $kunjungan): ?RedirectResponse
+    {
+        if ($kunjungan->terkunci()) {
+            return redirect()
+                ->route('riwayat.show', $kunjungan)
+                ->withErrors(['kunci' => 'Laporan bulan ini sudah dikirim ke Puskesmas, jadi data kunjungan ini tidak bisa diubah.']);
+        }
+
+        return null;
     }
 
     private function hitungImt(Kunjungan $k): ?float

@@ -8,6 +8,7 @@
     $kat = $p->kategori;
     $selesai = $kunjungan->status_tahap === 'selesai';
     $gulaTinggi = $kat === 'lansia' && $kunjungan->lansia && $kunjungan->lansia->gula_darah > $batasGula;
+    $terkunci = $kunjungan->terkunci();
     @endphp
 
     <div class="py-8">
@@ -16,6 +17,18 @@
             <a href="{{ route('riwayat.index', ['q' => $p->nik]) }}" class="text-sm text-gray-600 underline">
                 &larr; Kembali ke riwayat {{ $p->nama }}
             </a>
+
+            @if (session('success'))
+            <div class="rounded-md bg-green-50 border border-green-200 p-4 text-sm text-green-800">
+                {{ session('success') }}
+            </div>
+            @endif
+
+            @if ($errors->any())
+            <div class="rounded-md bg-red-50 border border-red-200 p-4 text-sm text-red-800">
+                {{ $errors->first() }}
+            </div>
+            @endif
 
             {{-- Identitas --}}
             <div class="bg-white shadow-sm sm:rounded-lg p-6">
@@ -34,6 +47,9 @@
                         @endif
                         @if ($kunjungan->status_rujukan)
                         <span class="text-xs px-2 py-1 rounded-full bg-amber-100 text-amber-800">Dirujuk</span>
+                        @endif
+                        @if ($terkunci)
+                        <span class="text-xs px-2 py-1 rounded-full bg-blue-100 text-blue-800">Terkunci</span>
                         @endif
                     </div>
                 </div>
@@ -168,6 +184,41 @@
                 </div>
                 @endif
             </div>
+
+            {{-- Koreksi data --}}
+            @if ($terkunci)
+            <div class="rounded-md bg-blue-50 border border-blue-200 p-4 text-sm text-blue-900">
+                Kunjungan ini sudah masuk laporan yang dikirim ke Puskesmas, jadi datanya terkunci dan tidak bisa diubah.
+            </div>
+            @else
+            <div class="flex flex-wrap items-center gap-3">
+                @role('kader')
+                <a href="{{ route('kunjungan.edit', $kunjungan) }}"
+                    class="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-xs font-semibold uppercase tracking-widest rounded-md hover:bg-gray-50">
+                    Ubah data dasar
+                </a>
+
+                @if (! $kunjungan->sudahDiperiksa())
+                <form method="POST" action="{{ route('kunjungan.destroy', $kunjungan) }}"
+                    onsubmit="return confirm('Hapus kunjungan ini? Tindakan ini tidak bisa dibatalkan.');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit"
+                        class="px-4 py-2 bg-white border border-red-300 text-red-700 text-xs font-semibold uppercase tracking-widest rounded-md hover:bg-red-50">
+                        Hapus kunjungan
+                    </button>
+                </form>
+                @endif
+                @endrole
+
+                @role('petugas_kesehatan')
+                <a href="{{ route('pemeriksaan.edit', $kunjungan) }}"
+                    class="px-4 py-2 bg-gray-800 text-white text-xs font-semibold uppercase tracking-widest rounded-md hover:bg-gray-700">
+                    {{ $selesai ? 'Koreksi hasil pemeriksaan' : 'Periksa sekarang' }}
+                </a>
+                @endrole
+            </div>
+            @endif
         </div>
     </div>
 </x-app-layout>

@@ -46,6 +46,15 @@ class Laporan extends Model
         return $this->hasMany(Kunjungan::class, 'no_laporan', 'no_laporan');
     }
 
+    // Hitung ulang total dari kunjungan yang saat ini terhubung ke laporan ini
+    public function hitungUlang(): void
+    {
+        $this->update([
+            'total_kunjungan' => $this->kunjungan()->count(),
+            'total_rujukan' => $this->kunjungan()->where('status_rujukan', true)->count(),
+        ]);
+    }
+
     // Rekap per kelompok sasaran dari kunjungan yang terhubung ke laporan ini
     public function rekap(): Collection
     {
