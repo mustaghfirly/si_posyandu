@@ -1,66 +1,137 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🏥 Sistem Informasi Pelayanan Posyandu (SI Posyandu)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem Informasi Pelayanan Terpadu Posyandu berbasis web yang dirancang untuk mendigitalkan seluruh siklus pelayanan Posyandu: mulai dari pencatatan kehadiran, alur pemeriksaan kesehatan dua tahap (Kader & Petugas Kesehatan), rekapitulasi laporan bulanan ke Puskesmas Pembina, hingga akses riwayat mandiri bagi warga/keluarga melalui Portal Pengunjung.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 📌 Ringkasan Proyek
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Aplikasi ini dibangun untuk mengatasi kendala pencatatan manual pada buku register Posyandu dan buku KIA, mempercepat deteksi dini masalah kesehatan (gizi balita, risiko kehamilan, dan penyakit tidak menular pada lansia), serta mempermudah koordinasi pelaporan antara Posyandu dan Puskesmas secara terstruktur dan aman.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Framework Utama:** Laravel 12 (PHP 8.2+)
+- **Sistem Autentikasi:** Laravel Breeze & Spatie Laravel Permission
+- **Antarmuka (Frontend):** Tailwind CSS, Alpine.js, Vite
+- **Tema Tampilan:** *Deep Teal (Eksekutif)*
+- **Basis Data:** MySQL (Pengujian otomatis terisolasi via SQLite In-Memory)
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 🎯 Sasaran Layanan Posyandu
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+Sistem ini mencakup 3 kelompok sasaran utama pelayanan kesehatan masyarakat:
+1. **Balita (Bayi & Anak Bawah Lima Tahun):** Pemantauan tumbuh kembang (berat badan, tinggi badan), penentuan status gizi, serta riwayat imunisasi.
+2. **Ibu Hamil:** Pemantauan usia kehamilan (minggu), pengukuran lingkar lengan atas (LILA), tensi darah, dan deteksi dini risiko kehamilan.
+3. **Lansia (Lanjut Usia):** Pemeriksaan tekanan darah, skrining kadar gula darah, kolesterol, tes mental emosional, serta kalkulasi otomatis Indeks Massa Tubuh (IMT).
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## 👥 Hak Akses & Kredensial Login Sistem
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Aplikasi membagi hak akses ke dalam 4 peran dengan tanggung jawab yang jelas:
 
-### Premium Partners
+| Peran (Role) | Halaman Masuk | Kredensial Default | Tanggung Jawab & Hak Akses |
+| :--- | :--- | :--- | :--- |
+| **Kader Posyandu** | `/login` | **Email:** `kader@posyandu.test`<br>**Password:** `password` | • Mengelola jadwal pelaksanaan Posyandu.<br>• Mendaftarkan pengunjung baru & mencari data.<br>• Melakukan **Pemeriksaan Dasar (Tahap 1)**: BB, TB, dan Tensi.<br>• Membuat rekapitulasi laporan bulanan & mengirimkannya ke Puskesmas.<br>• Mengelola akun kader dan petugas kesehatan posyandu. |
+| **Petugas Kesehatan (Nakes / Bidan)** | `/login` | **Email:** `petugas@posyandu.test`<br>**Password:** `password` | • Membuka antrian **Pemeriksaan Lanjutan (Tahap 2)**.<br>• Mendiagnosis status gizi balita & hasil periksa kehamilan bumil.<br>• Memeriksa gula darah, kolesterol, dan tes mental lansia.<br>• Memberikan catatan rekomendasi medis, rujukan faskes, serta PMT. |
+| **Puskesmas Pembina** | `/login` | **Email:** `puskesmas@posyandu.test`<br>**Password:** `password` | • Menerima dan memverifikasi laporan bulanan dari Posyandu.<br>• Menandai laporan diterima (setelah diverifikasi).<br>• Menginformasikan jadwal Posyandu berikutnya.<br>• Mengelola akun internal dan koordinasi faskes. |
+| **Pengunjung (Warga / Orang Tua)** | `/portal/masuk` | **NIK (16 Digit)** & **Tanggal Lahir** *(Tanpa Sandi)* | • Akses *read-only* riwayat pemeriksaan kesehatan mandiri/anak.<br>• Melihat status selesai/menunggu pemeriksaan hari ini.<br>• Membaca catatan saran tindak lanjut dari petugas kesehatan. |
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+---
 
-## Contributing
+## 🔄 Alur Pelayanan (Two-Stage Examination)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```
+[ Meja 1: Pendaftaran ] ──> [ Meja 2: Pemeriksaan Kader (Tahap 1) ]
+                                            │
+                                            ▼
+[ Portal Warga (Pantau Hasil) ] <── [ Meja 3: Pemeriksaan Nakes (Tahap 2) ]
+                                            │
+                                            ▼
+                               [ Rekap Laporan Bulanan ] ──> [ Puskesmas ]
+```
 
-## Code of Conduct
+1. **Pemeriksaan Tahap 1 (Kader):**
+   - Kader mencatat kedatangan pengunjung sesuai jadwal, menimbang BB, mengukur TB, dan mengukur tensi (khusus bumil & lansia).
+   - Pengunjung otomatis mendapatkan status **Sudah diperiksa kader** dan masuk ke antrian Petugas Kesehatan.
+2. **Pemeriksaan Tahap 2 (Petugas Kesehatan):**
+   - Nakes melanjutkan pemeriksaan laboratorium sederhana/skrining klinis sesuai kelompok sasaran.
+   - **Sistem Peringatan Otomatis (*Smart Health Alert*):**
+     - Jika tensi $\ge$ 140/90 mmHg atau gula darah lansia > 200 mg/dL, sistem otomatis menampilkan peringatan amber dan mewajibkan petugas mengisi rekomendasi atau mencentang rujukan.
+   - Status kunjungan diperbarui menjadi **Selesai diperiksa**.
+3. **Pelaporan & Penguncian Data:**
+   - Di akhir bulan, Kader menyusun laporan rekapitulasi bulanan dan mengirimkannya ke sistem Puskesmas.
+   - Begitu laporan dikirim, data kunjungan pada periode tersebut otomatis **terkunci (*read-only*)** untuk mencegah manipulasi data historis.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## 💻 Panduan Instalasi & Menjalankan Aplikasi
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 1. Kebutuhan Sistem
+- PHP versi 8.2 atau lebih baru
+- Composer versi 2.x
+- Node.js & NPM
+- MySQL / MariaDB (melalui XAMPP, Laragon, atau Docker)
 
-## License
+### 2. Langkah Pengaturan Proyek
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+1. **Salin / Buka direktori proyek:**
+   ```bash
+   cd si_posyandu
+   ```
+
+2. **Instal paket dependensi PHP & JavaScript:**
+   ```bash
+   composer install
+   npm install
+   ```
+
+3. **Konfigurasi Lingkungan (`.env`):**
+   Pastikan file `.env` sudah ada (jika belum, salin dari `.env.example`):
+   ```bash
+   copy .env.example .env
+   php artisan key:generate
+   ```
+
+4. **Pengaturan Database:**
+   Sesuaikan parameter database di file `.env`:
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=si_posyandu
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+5. **Jalankan Migrasi & Seeder Akun:**
+   ```bash
+   php artisan migrate --seed
+   ```
+   *(Opsional: Untuk mengisi data contoh simulasi seperti jadwal terdekat dan pengunjung balita/bumil/lansia, jalankan perintah: `php artisan db:seed --class=DummyDataSeeder`)*
+
+6. **Kompilasi Aset Frontend:**
+   ```bash
+   npm run build
+   ```
+
+7. **Jalankan Server Lokal:**
+   ```bash
+   php artisan serve
+   ```
+   Buka aplikasi di peramban web: [http://127.0.0.1:8000](http://127.0.0.1:8000)
+
+---
+
+## 🧪 Pengujian Otomatis (Automated Testing)
+
+Aplikasi telah dilengkapi unit & feature test lengkap (mencakup alur login, hak akses Spatie, alur pemeriksaan 2 tahap, validasi ambang batas, dan portal pengunjung). Pengujian telah diisolasi menggunakan basis data SQLite memori sehingga aman dijalankan kapan saja tanpa menghapus data MySQL lokal:
+
+```bash
+php artisan test
+```
+
+---
+
+## 📄 Lisensi
+
+Proyek Sistem Informasi Posyandu ini dikembangkan di bawah lisensi terbuka [MIT License](https://opensource.org/licenses/MIT).
